@@ -27,7 +27,7 @@ def calc_total(o):
     if o.coupon:
         if o.coupon == "FIXED50":
             t = t - 50
-        else:
+        elif o.coupon in RATES:
             t = t - t * RATES[o.coupon]
     # phí vận chuyển
     if t > 500:
