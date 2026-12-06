@@ -1,6 +1,6 @@
 # Báo cáo nhóm <07>: tìm lỗi, sửa lỗi và tái cấu trúc
 
-Thành viên và vai trò: <Lê Đức Thương, Hồ Thị Thảo Vy (Người kiểm thử)>, < (Người rà soát)>, <tên 3 (Người lập trình)>, <tên 4 (Người ghi chép)>
+Thành viên và vai trò: <Lê Đức Thương, Hồ Thị Thảo Vy (Người kiểm thử)>, <Huỳnh Thế Tần (Người rà soát)>, <Trương Việt Huy (Người lập trình)>, <Phan Thị Thu Ngân (Người ghi chép)>
 
 ## 1. Nhật ký lỗi
 
