@@ -51,11 +51,8 @@ def cancel_order(order):
 
 
 def find_orders_by_customer(orders, name):
-    matched = []
-    for order in orders:
-        if name.lower() == order.customer.lower():
-            matched.append(order)
-    return matched
+    target = name.lower()
+    return [order for order in orders if target == order.customer.lower()]
 
 
 def paginate(items, page, size):
@@ -69,36 +66,31 @@ def average_order_value(orders):
     if not orders:
         return 0
 
-    total = 0
-    for order in orders:
-        total += calc_total(order)
+    total = sum(calc_total(order) for order in orders)
     return round(total / len(orders), 2)
 
 
 def total_revenue(orders):
-    revenue = 0
-    for order in orders:
-        if order.status != "cancelled":
-            revenue += calc_total(order)
+    revenue = sum(calc_total(order) for order in orders if order.status != "cancelled")
     return round(revenue, 2)
 
 
 def load_orders(path):
     with open(path, encoding="utf-8") as file:
         data = json.load(file)
-    result = []
-    for entry in data:
-        result.append(Order(entry["id"], entry["customer"], entry.get("items", []), entry.get("coupon")))
-    return result
+    return [
+        Order(entry["id"], entry["customer"], entry.get("items", []), entry.get("coupon"))
+        for entry in data
+    ]
 
 
 def invoice_text(order):
-    lines = []
-    lines.append("Đơn hàng #" + str(order.id))
-    lines.append("Khách: " + order.customer)
-    for item in order.items:
-        lines.append(item["name"] + " x" + str(item["qty"]) + " = " + str(item["price"] * item["qty"]))
+    lines = [
+        f"Đơn hàng #{order.id}",
+        f"Khách: {order.customer}",
+        *(f"{item['name']} x{item['qty']} = {item['price'] * item['qty']}" for item in order.items),
+    ]
     if order.coupon:
-        lines.append("Mã giảm giá: " + order.coupon)
-    lines.append("Tổng: " + str(calc_total(order)))
+        lines.append(f"Mã giảm giá: {order.coupon}")
+    lines.append(f"Tổng: {calc_total(order)}")
     return "\n".join(lines)
