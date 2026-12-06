@@ -44,9 +44,9 @@ def test_load_orders_closes_file(tmp_path, monkeypatch):
     real_open = open
 
     def tracking_open(*args, **kwargs):
-            f = real_open(*args, **kwargs)
-            opened.append(f)
-            return f
+        f = real_open(*args, **kwargs)
+        opened.append(f)
+        return f
 
     monkeypatch.setattr("builtins.open", tracking_open)
     orders = load_orders(str(path))

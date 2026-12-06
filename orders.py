@@ -7,10 +7,10 @@ RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
 
 
 class Order:
-    def __init__(self, id, customer, items=[], coupon=None):
+    def __init__(self, id, customer, items=None, coupon=None):
         self.id = id
         self.customer = customer
-        self.items = items
+        self.items = [] if items is None else items
         self.coupon = coupon
         self.status = "new"
 
@@ -80,7 +80,8 @@ def total_revenue(orders):
 
 
 def load_orders(path):
-    data = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
     result = []
     for d in data:
         result.append(Order(d["id"], d["customer"], d.get("items", []), d.get("coupon")))
