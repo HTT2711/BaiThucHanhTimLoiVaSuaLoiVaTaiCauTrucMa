@@ -5,12 +5,26 @@ from orders import (
     average_order_value, total_revenue,
     load_orders, invoice_text
 )
+
+def test_paginate_boundaries():
+    """D3 / R8: kiểm tra trang 2, trang vượt quá dữ liệu và size < 1."""
+    assert paginate([10, 20, 30], 2, 2) == [30]
+    assert paginate([10, 20, 30], 5, 2) == []
+    with pytest.raises(ValueError):
+        paginate([10, 20, 30], 1, 0)
+
+
+def test_calc_total_invalid_coupon():
+    """D4 / R2: mã giảm giá không hợp lệ thì không giảm."""
+    order = Order(1, "Ann", [{"name": "A", "price": 100, "qty": 1}], "INVALID")
+    assert calc_total(order) == 140.0
+
 def test_paginate_second_page():
     assert paginate([0, 1, 2, 3, 4, 5], 2, 3) == [3, 4, 5]
 
 def test_average_empty_orders():
     assert average_order_value([]) == 0
-    def test_order_default_items_not_shared():
+def test_order_default_items_not_shared():
     """D9 / R11: hai đơn không kèm mặt hàng không được dùng chung danh sách."""
     a = Order(1, "Ann")
     b = Order(2, "Bob")
@@ -27,9 +41,9 @@ def test_load_orders_closes_file(tmp_path, monkeypatch):
     real_open = open
 
     def tracking_open(*args, **kwargs):
-        f = real_open(*args, **kwargs)
-        opened.append(f)
-        return f
+            f = real_open(*args, **kwargs)
+            opened.append(f)
+            return f
 
     monkeypatch.setattr("builtins.open", tracking_open)
     orders = load_orders(str(path))
