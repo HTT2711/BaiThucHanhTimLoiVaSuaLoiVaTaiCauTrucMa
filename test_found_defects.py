@@ -96,3 +96,11 @@ def test_calc_total_rounding_two_decimals():
     """D6 / R5: tổng thanh toán làm tròn 2 chữ số thập phân ở bước cuối."""
     order = Order(1, "Ann", [{"name": "Cáp", "price": 19.99, "qty": 3}])
     assert calc_total(order) == 95.97
+
+
+def test_invoice_text_characterization():
+    """Characterization test bảo vệ hành vi hiện tại của invoice_text."""
+    order = Order(1, "Ann", [{"name": "Bút", "price": 100, "qty": 2}], "SAVE10")
+    assert invoice_text(order) == (
+        "Đơn hàng #1\nKhách: Ann\nBút x2 = 200\nMã giảm giá: SAVE10\nTổng: 228.0"
+    )
