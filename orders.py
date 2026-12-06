@@ -22,21 +22,23 @@ def add_item(order, name, price, qty=1):
     order.items.append({"name": name, "price": price, "qty": qty})
 
 
+def calc_subtotal(order):
+    """Tính tổng phụ của đơn hàng."""
+    return sum(item["price"] * item["qty"] for item in order.items)
+
+
+def apply_discount(subtotal, coupon):
+    """Áp dụng mã giảm giá và giữ tổng sau giảm không âm."""
+    if coupon == "FIXED50":
+        return max(0, subtotal - FIXED_DISCOUNT)
+    if coupon in RATES:
+        return subtotal - subtotal * RATES[coupon]
+    return subtotal
+
+
 def calc_total(order):
-    subtotal = 0
-    for item in order.items:
-        subtotal = subtotal + item["price"] * item["qty"]
-    # giảm giá
-    if order.coupon:
-        if order.coupon == "FIXED50":
-            subtotal = max(0, subtotal - FIXED_DISCOUNT)
-        elif order.coupon in RATES:
-            subtotal = subtotal - subtotal * RATES[order.coupon]
-    # phí vận chuyển
-    if subtotal >= FREE_SHIP_THRESHOLD:
-        shipping = FREE_SHIPPING_FEE
-    else:
-        shipping = SHIPPING_FEE
+    subtotal = apply_discount(calc_subtotal(order), order.coupon)
+    shipping = FREE_SHIPPING_FEE if subtotal >= FREE_SHIP_THRESHOLD else SHIPPING_FEE
     tax = subtotal * TAX_RATE
     return round(subtotal + tax + shipping, 2)
 
