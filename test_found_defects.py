@@ -80,6 +80,18 @@ def test_d2_cancel_delivered_order_rejected():
     o.status = "delivered"
     assert cancel_order(o) is False
     assert o.status == "delivered"
+
+
+def test_calc_total_fixed50_not_negative():
+    """D5 / R2: FIXED50 trừ không nhỏ hơn 0."""
+    order = Order(1, "Ann", [{"name": "Bút", "price": 30, "qty": 1}], "FIXED50")
+    assert calc_total(order) == 30.0
+
+
+def test_find_customer_exact_match_only():
+    """D7 / R7: so khớp chính xác toàn bộ tên, không phân biệt hoa thường."""
+    orders = [Order(1, "Ann"), Order(2, "Anna"), Order(3, "ann")]
+    assert [o.id for o in find_orders_by_customer(orders, "Ann")] == [1, 3]
 def test_calc_total_rounding_two_decimals():
     """D6 / R5: tổng thanh toán làm tròn 2 chữ số thập phân ở bước cuối."""
     order = Order(1, "Ann", [{"name": "Cáp", "price": 19.99, "qty": 3}])
