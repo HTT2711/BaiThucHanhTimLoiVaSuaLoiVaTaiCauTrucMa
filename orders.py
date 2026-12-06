@@ -1,7 +1,5 @@
 """orders.py - Xử lý đơn hàng cho một cửa hàng nhỏ (mã xuất phát cho bài thực hành)."""
 import json
-import os
-import datetime
 
 RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
 
@@ -35,7 +33,6 @@ def calc_total(o):
     else:
         s = 30
     x = t * 0.1
-    # old_total = t + x
     return round(t + x + s, 2)
 
 
