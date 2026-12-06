@@ -80,3 +80,7 @@ def test_d2_cancel_delivered_order_rejected():
     o.status = "delivered"
     assert cancel_order(o) is False
     assert o.status == "delivered"
+def test_calc_total_rounding_two_decimals():
+    """D6 / R5: tổng thanh toán làm tròn 2 chữ số thập phân ở bước cuối."""
+    order = Order(1, "Ann", [{"name": "Cáp", "price": 19.99, "qty": 3}])
+    assert calc_total(order) == 95.97
