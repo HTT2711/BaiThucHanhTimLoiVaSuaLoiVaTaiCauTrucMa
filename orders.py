@@ -2,6 +2,11 @@
 import json
 
 RATES = {"SAVE10": 0.1, "SAVE20": 0.2}
+FIXED_DISCOUNT = 50
+FREE_SHIP_THRESHOLD = 500
+SHIPPING_FEE = 30
+FREE_SHIPPING_FEE = 0
+TAX_RATE = 0.1
 
 
 class Order:
@@ -24,15 +29,15 @@ def calc_total(o):
     # giảm giá
     if o.coupon:
         if o.coupon == "FIXED50":
-            t = max(0, t - 50)
+            t = max(0, t - FIXED_DISCOUNT)
         elif o.coupon in RATES:
             t = t - t * RATES[o.coupon]
     # phí vận chuyển
-    if t >= 500:
-        s = 0
+    if t >= FREE_SHIP_THRESHOLD:
+        s = FREE_SHIPPING_FEE
     else:
-        s = 30
-    x = t * 0.1
+        s = SHIPPING_FEE
+    x = t * TAX_RATE
     return round(t + x + s, 2)
 
 
