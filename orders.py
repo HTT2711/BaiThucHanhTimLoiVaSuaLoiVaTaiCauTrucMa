@@ -18,42 +18,42 @@ class Order:
         self.status = "new"
 
 
-def add_item(o, name, price, qty=1):
-    o.items.append({"name": name, "price": price, "qty": qty})
+def add_item(order, name, price, qty=1):
+    order.items.append({"name": name, "price": price, "qty": qty})
 
 
-def calc_total(o):
-    t = 0
-    for i in o.items:
-        t = t + i["price"] * i["qty"]
+def calc_total(order):
+    subtotal = 0
+    for item in order.items:
+        subtotal = subtotal + item["price"] * item["qty"]
     # giảm giá
-    if o.coupon:
-        if o.coupon == "FIXED50":
-            t = max(0, t - FIXED_DISCOUNT)
-        elif o.coupon in RATES:
-            t = t - t * RATES[o.coupon]
+    if order.coupon:
+        if order.coupon == "FIXED50":
+            subtotal = max(0, subtotal - FIXED_DISCOUNT)
+        elif order.coupon in RATES:
+            subtotal = subtotal - subtotal * RATES[order.coupon]
     # phí vận chuyển
-    if t >= FREE_SHIP_THRESHOLD:
-        s = FREE_SHIPPING_FEE
+    if subtotal >= FREE_SHIP_THRESHOLD:
+        shipping = FREE_SHIPPING_FEE
     else:
-        s = SHIPPING_FEE
-    x = t * TAX_RATE
-    return round(t + x + s, 2)
+        shipping = SHIPPING_FEE
+    tax = subtotal * TAX_RATE
+    return round(subtotal + tax + shipping, 2)
 
 
-def cancel_order(o):
-    if o.status in ("new", "paid"):
-        o.status = "cancelled"
+def cancel_order(order):
+    if order.status in ("new", "paid"):
+        order.status = "cancelled"
         return True
     return False
 
 
-def find_orders_by_customer(lst, name):
-    r = []
-    for x in lst:
-        if name.lower() == x.customer.lower():
-            r.append(x)
-    return r
+def find_orders_by_customer(orders, name):
+    matched = []
+    for order in orders:
+        if name.lower() == order.customer.lower():
+            matched.append(order)
+    return matched
 
 
 def paginate(items, page, size):
@@ -68,35 +68,35 @@ def average_order_value(orders):
         return 0
 
     total = 0
-    for o in orders:
-        total += calc_total(o)
+    for order in orders:
+        total += calc_total(order)
     return round(total / len(orders), 2)
 
 
 def total_revenue(orders):
-    s = 0
-    for o in orders:
-        if o.status != "cancelled":
-            s += calc_total(o)
-    return round(s, 2)
+    revenue = 0
+    for order in orders:
+        if order.status != "cancelled":
+            revenue += calc_total(order)
+    return round(revenue, 2)
 
 
 def load_orders(path):
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+    with open(path, encoding="utf-8") as file:
+        data = json.load(file)
     result = []
-    for d in data:
-        result.append(Order(d["id"], d["customer"], d.get("items", []), d.get("coupon")))
+    for entry in data:
+        result.append(Order(entry["id"], entry["customer"], entry.get("items", []), entry.get("coupon")))
     return result
 
 
-def invoice_text(o):
+def invoice_text(order):
     lines = []
-    lines.append("Đơn hàng #" + str(o.id))
-    lines.append("Khách: " + o.customer)
-    for i in o.items:
-        lines.append(i["name"] + " x" + str(i["qty"]) + " = " + str(i["price"] * i["qty"]))
-    if o.coupon:
-        lines.append("Mã giảm giá: " + o.coupon)
-    lines.append("Tổng: " + str(calc_total(o)))
+    lines.append("Đơn hàng #" + str(order.id))
+    lines.append("Khách: " + order.customer)
+    for item in order.items:
+        lines.append(item["name"] + " x" + str(item["qty"]) + " = " + str(item["price"] * item["qty"]))
+    if order.coupon:
+        lines.append("Mã giảm giá: " + order.coupon)
+    lines.append("Tổng: " + str(calc_total(order)))
     return "\n".join(lines)
